@@ -12,7 +12,8 @@ import { Nav } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { useToast } from "@/hooks/use-toast";
 import { getLatLng } from "@/lib/forwardGeocode";
-import { getRoute, simplifyRoute } from "@/lib/routing";
+import { getRoute, getRouteAlternatives, simplifyRoute } from "@/lib/routing";
+import { apiPost } from "@/lib/api";
 import { getDistrict } from "@/lib/geocode";
 import { getRisk } from "@/lib/risk";
 
@@ -63,7 +64,23 @@ export default function Planner() {
     }
 
     // 2️⃣ Get route
-    const rawCoords = await getRoute(start, end);
+    // "Safest" asks OSRM for alternatives and lets the backend run its
+    // risk-weighted search over them. Other priorities keep OSRM's default.
+    let rawCoords: [number, number][];
+    if (formData.priority === "safety") {
+      const candidates: [number, number][][] = await getRouteAlternatives(start, end);
+      try {
+        const result = await apiPost<{ safest: { path: [number, number][] } }>(
+          "/api/v1/route/safest",
+          { candidates, alpha: 2 }
+        );
+        rawCoords = result.safest.path;
+      } catch {
+        rawCoords = candidates[0];
+      }
+    } else {
+      rawCoords = await getRoute(start, end);
+    }
     const points = simplifyRoute(rawCoords);
 
     // 3️⃣ Deduplicate locations to minimize API calls

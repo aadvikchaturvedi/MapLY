@@ -1,0 +1,177 @@
+{
+  "note": "Regular lattice over each bounding box with the real district risk surface; not a road network.",
+  "regions": {
+    "east": {
+      "bbox": {
+        "south": 21.5,
+        "west": 85.5,
+        "north": 26.5,
+        "east": 89.5
+      },
+      "spacing_km": 5.0,
+      "nodes": 9184,
+      "edges": 36156,
+      "high_risk_edge_share": 0.2151,
+      "unknown_district_edge_share": 0.1275,
+      "unknown_district_risk_used": 0.0506,
+      "high_risk_threshold": 0.4,
+      "top_decile_threshold": 0.1763,
+      "top_decile_edge_share": 0.4389,
+      "pairs": 300,
+      "pairs_with_high_risk_on_shortest": 174,
+      "min_pair_distance_km": 50,
+      "seed": 42,
+      "edge_risk_warmup_s": 0.54,
+      "shortest_latency_ms_p50": 13.79,
+      "shortest_latency_ms_p95": 29.52,
+      "by_alpha": [
+        {
+          "alpha": 0.5,
+          "high_risk_km_reduction": 0.2955,
+          "top_decile_km_reduction": 0.2159,
+          "risk_km_reduction": 0.1917,
+          "length_overhead_mean": 0.0029,
+          "length_overhead_p95": 0.0089,
+          "length_overhead_mean_exposed_pairs": 0.0045,
+          "routes_changed_share": 0.8133,
+          "latency_ms_p50": 13.8,
+          "latency_ms_p95": 26.69
+        },
+        {
+          "alpha": 1,
+          "high_risk_km_reduction": 0.3824,
+          "top_decile_km_reduction": 0.2692,
+          "risk_km_reduction": 0.2407,
+          "length_overhead_mean": 0.012,
+          "length_overhead_p95": 0.093,
+          "length_overhead_mean_exposed_pairs": 0.0197,
+          "routes_changed_share": 0.8333,
+          "latency_ms_p50": 15.0,
+          "latency_ms_p95": 30.74
+        },
+        {
+          "alpha": 2,
+          "high_risk_km_reduction": 0.4919,
+          "top_decile_km_reduction": 0.3297,
+          "risk_km_reduction": 0.2982,
+          "length_overhead_mean": 0.0324,
+          "length_overhead_p95": 0.1715,
+          "length_overhead_mean_exposed_pairs": 0.0499,
+          "routes_changed_share": 0.8733,
+          "latency_ms_p50": 13.79,
+          "latency_ms_p95": 31.5
+        },
+        {
+          "alpha": 4,
+          "high_risk_km_reduction": 0.5485,
+          "top_decile_km_reduction": 0.3691,
+          "risk_km_reduction": 0.3283,
+          "length_overhead_mean": 0.0528,
+          "length_overhead_p95": 0.2585,
+          "length_overhead_mean_exposed_pairs": 0.0817,
+          "routes_changed_share": 0.8933,
+          "latency_ms_p50": 13.53,
+          "latency_ms_p95": 25.26
+        },
+        {
+          "alpha": 8,
+          "high_risk_km_reduction": 0.5773,
+          "top_decile_km_reduction": 0.4039,
+          "risk_km_reduction": 0.3482,
+          "length_overhead_mean": 0.0794,
+          "length_overhead_p95": 0.328,
+          "length_overhead_mean_exposed_pairs": 0.1183,
+          "routes_changed_share": 0.9033,
+          "latency_ms_p50": 15.62,
+          "latency_ms_p95": 29.79
+        }
+      ]
+    },
+    "north": {
+      "bbox": {
+        "south": 26.5,
+        "west": 75.5,
+        "north": 30.5,
+        "east": 79.5
+      },
+      "spacing_km": 5.0,
+      "nodes": 7110,
+      "edges": 27935,
+      "high_risk_edge_share": 0.0,
+      "unknown_district_edge_share": 0.1362,
+      "unknown_district_risk_used": 0.0506,
+      "high_risk_threshold": 0.4,
+      "top_decile_threshold": 0.1763,
+      "top_decile_edge_share": 0.2536,
+      "pairs": 300,
+      "pairs_with_high_risk_on_shortest": 0,
+      "min_pair_distance_km": 50,
+      "seed": 42,
+      "edge_risk_warmup_s": 0.35,
+      "shortest_latency_ms_p50": 9.95,
+      "shortest_latency_ms_p95": 18.59,
+      "by_alpha": [
+        {
+          "alpha": 0.5,
+          "high_risk_km_reduction": 0.0,
+          "top_decile_km_reduction": 0.2532,
+          "risk_km_reduction": 0.1233,
+          "length_overhead_mean": 0.0009,
+          "length_overhead_p95": 0.0029,
+          "length_overhead_mean_exposed_pairs": 0.0,
+          "routes_changed_share": 0.82,
+          "latency_ms_p50": 8.74,
+          "latency_ms_p95": 16.52
+        },
+        {
+          "alpha": 1,
+          "high_risk_km_reduction": 0.0,
+          "top_decile_km_reduction": 0.3027,
+          "risk_km_reduction": 0.1397,
+          "length_overhead_mean": 0.0023,
+          "length_overhead_p95": 0.0042,
+          "length_overhead_mean_exposed_pairs": 0.0,
+          "routes_changed_share": 0.8533,
+          "latency_ms_p50": 10.57,
+          "latency_ms_p95": 22.97
+        },
+        {
+          "alpha": 2,
+          "high_risk_km_reduction": 0.0,
+          "top_decile_km_reduction": 0.3693,
+          "risk_km_reduction": 0.1644,
+          "length_overhead_mean": 0.0072,
+          "length_overhead_p95": 0.0476,
+          "length_overhead_mean_exposed_pairs": 0.0,
+          "routes_changed_share": 0.8833,
+          "latency_ms_p50": 9.61,
+          "latency_ms_p95": 22.36
+        },
+        {
+          "alpha": 4,
+          "high_risk_km_reduction": 0.0,
+          "top_decile_km_reduction": 0.461,
+          "risk_km_reduction": 0.2014,
+          "length_overhead_mean": 0.02,
+          "length_overhead_p95": 0.0965,
+          "length_overhead_mean_exposed_pairs": 0.0,
+          "routes_changed_share": 0.9,
+          "latency_ms_p50": 8.92,
+          "latency_ms_p95": 17.05
+        },
+        {
+          "alpha": 8,
+          "high_risk_km_reduction": 0.0,
+          "top_decile_km_reduction": 0.5331,
+          "risk_km_reduction": 0.2246,
+          "length_overhead_mean": 0.0399,
+          "length_overhead_p95": 0.1717,
+          "length_overhead_mean_exposed_pairs": 0.0,
+          "routes_changed_share": 0.9167,
+          "latency_ms_p50": 10.9,
+          "latency_ms_p95": 21.12
+        }
+      ]
+    }
+  }
+}

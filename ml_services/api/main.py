@@ -27,6 +27,7 @@ from utils.logger import setup_logging, get_logger
 from utils.metrics import metrics, track_time
 from Sentiment_Analysis.model import MapLYSentimentAnalyzer
 from Risk_Score_Engine.model import RiskScoreAPI as RiskEngine
+from Risk_Score_Engine.router import RiskAwareRouter, RoadGraph
 
 # Import API components
 # Import API components
@@ -45,6 +46,8 @@ from .schemas import (
     HealthResponse,
     MetricsResponse,
     ErrorResponse,
+    SafestRouteRequest,
+    SafestRouteResponse,
 )
 from .middleware import LoggingMiddleware, ErrorHandlingMiddleware
 from chatbot.api import router as chatbot_router, initialize_chatbot
@@ -517,6 +520,66 @@ async def get_route_risk(request: RouteRiskRequest):
         raise HTTPException(
             status_code=500, detail=f"Route risk computation failed: {str(e)}"
         )
+
+
+@app.post(
+    "/api/v1/route/safest",
+    response_model=SafestRouteResponse,
+    tags=["Routing"],
+    summary="Pick the lowest-risk path through candidate routes",
+)
+async def get_safest_route(request: SafestRouteRequest):
+    """Merge candidate routes into one graph and run risk-weighted Dijkstra.
+
+    Edge cost is ``length_km * (1 + alpha * risk)``, where ``risk`` is the
+    district risk score at the edge midpoint. Candidates that cross or overlap
+    share nodes, so the result can switch between them part-way.
+    """
+    if not _risk_engine_ready():
+        raise HTTPException(
+            status_code=503,
+            detail="Risk engine not ready. Please check server logs.",
+        )
+
+    try:
+        graph = RoadGraph.from_polylines(request.candidates, snap_m=request.snap_m)
+        router = RiskAwareRouter(
+            graph,
+            lambda lat, lng: float(
+                risk_engine.get_risk_for_coordinate(lat, lng).get("risk_score", 1.0)
+            ),
+        )
+        first = request.candidates[0]
+        source = graph.nearest(first[0][0], first[0][1])
+        target = graph.nearest(first[-1][0], first[-1][1])
+
+        comparison = router.compare(source, target, alpha=request.alpha)
+        if comparison is None:
+            raise HTTPException(status_code=422, detail="Candidates do not connect origin to destination")
+
+        default = router.score_polyline(first).as_dict()
+        safest = comparison["safest"]
+        overhead = safest["length_km"] / default["length_km"] - 1.0 if default["length_km"] else 0.0
+        reduction = (
+            1.0 - safest["high_risk_km"] / default["high_risk_km"]
+            if default["high_risk_km"] > 0
+            else 0.0
+        )
+        return SafestRouteResponse(
+            alpha=request.alpha,
+            safest=safest,
+            default=default,
+            shortest=comparison["shortest"],
+            length_overhead=round(overhead, 4),
+            high_risk_km_reduction=round(reduction, 4),
+            graph_nodes=len(graph),
+            graph_edges=graph.edge_count,
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Safest route computation failed: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Safest route computation failed: {str(e)}")
 
 
 # ============================================

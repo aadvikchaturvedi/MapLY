@@ -100,13 +100,16 @@ def client_with_mock_risk_engine(monkeypatch):
     from api import main as api_main
 
     mock_engine = _MockRiskEngine()
-    api_main.risk_engine = mock_engine
-    # ``_risk_engine_ready`` is a free function in main.py; rebind it so it
-    # always reports ready while the patched engine is installed.
-    api_main._risk_engine_ready = lambda: True
+    old_engine, old_ready = api_main.risk_engine, api_main._risk_engine_ready
 
     with TestClient(api_main.app) as client:
+        # Patch after startup: the startup hook assigns the real engine, which
+        # would otherwise replace the mock.
+        api_main.risk_engine = mock_engine
+        api_main._risk_engine_ready = lambda: True
         yield client, mock_engine
+
+    api_main.risk_engine, api_main._risk_engine_ready = old_engine, old_ready
 
     # Clean up so other tests get a fresh module state.
     api_main.risk_engine = None

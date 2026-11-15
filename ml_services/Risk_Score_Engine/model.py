@@ -52,6 +52,11 @@ class DataPreprocessor:
         
         common_cols = list(set.intersection(*(set(df.columns) for df in dataframes)))
         combined = pd.concat([df[common_cols] for df in dataframes], ignore_index=True)
+        # The NCRB files carry state-level aggregate rows ("TOTAL", "ZZ TOTAL",
+        # "Total District(s)"). Left in, they dominate the min-max scaling and
+        # squash every real district towards a safety score of 100.
+        is_total = combined['DISTRICT'].astype(str).str.contains('total', case=False, na=False)
+        combined = combined[~is_total]
         return combined.drop_duplicates().reset_index(drop=True)
 
     def engineer_features(self, df: pd.DataFrame) -> pd.DataFrame:

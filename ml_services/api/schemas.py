@@ -169,6 +169,67 @@ class RouteRiskResponse(BaseModel):
     total: int = Field(..., description="Total number of segments returned")
 
 
+class SafestRouteRequest(BaseModel):
+    """Candidate routes to merge and search for the lowest-risk path.
+
+    ``candidates`` holds one or more polylines (each a list of ``[lat, lng]``
+    pairs) between the same origin and destination, for example the
+    alternatives OSRM returns. The first candidate is treated as the default
+    (fastest) route.
+    """
+
+    candidates: List[List[List[float]]] = Field(
+        ..., min_length=1, max_length=8, description="Candidate polylines of [lat, lng] pairs"
+    )
+    alpha: float = Field(
+        2.0, ge=0, le=20, description="Risk weight: 0 = shortest path, higher = avoid risk more"
+    )
+    snap_m: float = Field(
+        25.0, gt=0, le=500, description="Points closer than this many metres share a graph node"
+    )
+
+    @field_validator("candidates")
+    @classmethod
+    def validate_candidates(cls, v: List[List[List[float]]]) -> List[List[List[float]]]:
+        total = 0
+        for i, line in enumerate(v):
+            if len(line) < 2:
+                raise ValueError(f"candidates[{i}] needs at least 2 points")
+            total += len(line)
+            for j, coord in enumerate(line):
+                if len(coord) != 2:
+                    raise ValueError(f"candidates[{i}][{j}] must be a [lat, lng] pair")
+                lat, lng = float(coord[0]), float(coord[1])
+                if not (-90.0 <= lat <= 90.0) or not (-180.0 <= lng <= 180.0):
+                    raise ValueError(f"candidates[{i}][{j}] is out of range")
+        if total > 20000:
+            raise ValueError("too many points across candidates (max 20000)")
+        return v
+
+
+class RouteSummary(BaseModel):
+    """A path with its length and risk exposure."""
+
+    path: List[List[float]] = Field(..., description="Ordered [lat, lng] points")
+    length_km: float
+    mean_risk: float = Field(..., description="Length-weighted mean risk (0-1)")
+    high_risk_km: float = Field(..., description="Kilometres on high-risk segments")
+    high_risk_share: float = Field(..., description="Share of the path on high-risk segments")
+
+
+class SafestRouteResponse(BaseModel):
+    """Risk-aware path against the default route."""
+
+    alpha: float
+    safest: RouteSummary
+    default: RouteSummary = Field(..., description="First candidate as given")
+    shortest: RouteSummary = Field(..., description="Shortest path through the merged graph")
+    length_overhead: float = Field(..., description="Safest length / default length - 1")
+    high_risk_km_reduction: float = Field(..., description="1 - safest / default high-risk km")
+    graph_nodes: int
+    graph_edges: int
+
+
 # ============================================
 # Health & Metrics Schemas
 # ============================================
